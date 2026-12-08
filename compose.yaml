@@ -1,0 +1,28 @@
+name: ros2-experimental-robotics
+
+services:
+  ros-desktop-vnc:
+    image: "${ROS2_IMAGE:-sylvarg/ros2-desktop-vnc:jazzy-webots-tb3-ned2}"
+    environment:
+      TZ: "${TZ:-Europe/Paris}"
+      VNC_NO_PASSWORD: "true"
+      WEBOTS_SHARED_FOLDER: "${WEBOTS_SHARED_HOST_DIR:?Renseigner WEBOTS_SHARED_HOST_DIR dans .env}:/home/turtle/.webots_shared"
+    shm_size: "512m"
+    restart: unless-stopped
+    hostname: remotepc
+    extra_hosts:
+      - "remotepc=127.0.0.1"
+      - "host.docker.internal=host-gateway"
+    ports:
+      - "127.0.0.1:${ROS2_VNC_PORT:-6080}:6080"
+    volumes:
+      - type: bind
+        source: "${ROS2_WS_SRC_HOST_DIR:?Renseigner ROS2_WS_SRC_HOST_DIR dans .env}"
+        target: /home/turtle/ros2_ws/src
+        bind:
+          create_host_path: false
+      - type: bind
+        source: "${WEBOTS_SHARED_HOST_DIR}"
+        target: /home/turtle/.webots_shared
+        bind:
+          create_host_path: false

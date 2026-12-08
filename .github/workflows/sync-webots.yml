@@ -1,0 +1,48 @@
+name: Synchroniser les fichiers Webots
+
+on:
+  schedule:
+    - cron: '23 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-webots-main
+
+jobs:
+  sync:
+    if: github.repository == 'sylvarg/ros2-experimental-robotics' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          ref: main
+
+      - name: Copier les fichiers versionnés depuis le dépôt de l’image
+        shell: bash
+        run: |
+          upstream_url=https://github.com/sylvarg/docker-ros2-desktop-vnc
+          work_dir=$(mktemp -d)
+          trap 'rm -rf "$work_dir"' EXIT
+
+          git clone --quiet --depth 1 --branch main --no-checkout "$upstream_url.git" "$work_dir/upstream"
+          revision=$(git -C "$work_dir/upstream" rev-parse HEAD)
+
+          shared_paths=(':(top,glob)env.*' local_webots_server LICENSE)
+          git -C "$work_dir/upstream" archive --format=tar --output="$work_dir/shared.tar" "$revision" \
+            -- "${shared_paths[@]}" ':(exclude)local_webots_server/README.md'
+
+          git rm -rq --ignore-unmatch -- "${shared_paths[@]}"
+          tar -xf "$work_dir/shared.tar"
+          git add --all
+
+          if git diff --cached --quiet; then
+            exit 0
+          fi
+
+          git -c user.name='github-actions[bot]' \
+            -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+            commit -m 'Synchronise les fichiers Webots' -m "Source : $upstream_url/commit/$revision"
+          git push origin HEAD:main
