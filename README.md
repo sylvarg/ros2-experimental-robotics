@@ -1,6 +1,7 @@
-# ROS 2 Experimental Robotics
+# ROS2 and Experimental Robotics, for students
 
-The lab image provides ROS 2 Jazzy, TurtleBot3 and Niryo Ned2 tools, and a
+The lab image, built from [this repository](https://github.com/sylvarg/docker-ros2-desktop-vnc) 
+provides ROS 2 Jazzy, TurtleBot3 and Niryo Ned2 tools, and a
 graphical desktop on Ubuntu 24.04 LTS. Docker runs the Linux container on your
 Windows, macOS, or Linux host. You open the desktop in a browser with noVNC
 and run the Webots simulator directly on the host.
