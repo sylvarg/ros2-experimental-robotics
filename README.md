@@ -51,9 +51,14 @@ the profile for your host system in a text editor.
 | `ROS2_WS_SRC_HOST_DIR` | Set this to `../src` for the layout above. You can also use an absolute path, such as `C:/Users/your-user/Desktop/ROS2/src` on Windows. The folder must already exist. |
 | `WEBOTS_SHARED_HOST_DIR` | Absolute path to a directory where ROS 2 and Webots exchange simulation files. On Windows, replace `your-user` with the name of your user folder and keep the forward slashes. The Webots launcher creates this directory. |
 | `WEBOTS_HOME` | Leave this empty to use the launcher's default installation path. Set it to the full installation path if Webots is installed elsewhere. |
+| `SSH_KEY_PATH` | For a real TurtleBot3, set this to the absolute path of the private key supplied for the lab. Leave it empty for simulation. |
 
 Docker mounts your host `src` folder at `~/ros2_ws/src` inside the container.
 Edits you make there in the container also appear on your host.
+
+Docker mounts the supplied SSH key read-only. At startup, the image installs
+it as `~/.ssh/id_rsa_tb3` if that file does not already exist. Keep the private
+key outside this repository.
 
 ## 3. Start the local Webots server
 
