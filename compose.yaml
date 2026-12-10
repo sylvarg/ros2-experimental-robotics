@@ -2,7 +2,10 @@ name: ros2-experimental-robotics
 
 services:
   ros-desktop-vnc:
-    image: "${ROS2_IMAGE:-sylvarg/ros2-desktop-vnc:jazzy-webots-tb3-ned2}"
+    image: &desktop-image "${ROS2_IMAGE:-sylvarg/ros2-desktop-vnc:jazzy-webots-tb3-ned2}"
+    depends_on:
+      time-sync:
+        condition: service_started
     environment:
       TZ: "${TZ:-Europe/Paris}"
       VNC_NO_PASSWORD: "true"
@@ -32,3 +35,22 @@ services:
         read_only: true
         bind:
           create_host_path: false
+
+  time-sync:
+    image: *desktop-image
+    pull_policy: never
+    entrypoint:
+      - /bin/bash
+      - -c
+      - |
+        if [ -x /usr/local/bin/sync-time ]; then
+          exec /usr/local/bin/sync-time
+        fi
+        printf '[time-sync] Image has no time synchronisation client.\n'
+    environment:
+      NTP_SERVERS: "${NTP_SERVERS:-}"
+    cap_drop: [ALL]
+    cap_add: [SYS_TIME]
+    security_opt: [no-new-privileges:true]
+    read_only: true
+    tmpfs: [/run]
